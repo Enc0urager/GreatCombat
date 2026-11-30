@@ -2,13 +2,14 @@ package dev.enco.greatcombat.core.utils;
 
 import dev.enco.greatcombat.core.config.settings.Locale;
 import dev.enco.greatcombat.core.utils.logger.Logger;
-import lombok.SneakyThrows;
 import lombok.experimental.UtilityClass;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.*;
 import java.lang.module.ModuleDescriptor.Version;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.function.Consumer;
@@ -35,18 +36,33 @@ public class UpdateUtils {
 
     }
 
-    // Нагло спизжено отсюда -
-    // https://github.com/Overwrite987/UltimateServerProtector/blob/main/src/main/java/ru/overwrite/protect/bukkit/commands/subcommands/UpdateSubcommand.java
-    public void update(JavaPlugin plugin, String ver, CommandSender sender) { // Чуит моя жопа, что я у себя это улучшал
-        String currentJarName = new File(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().getPath()).getName();
-        String downloadUrl = "https://github.com/Enc0urager/GreatCombat/releases/download/" + ver + "/" + "GreatCombat-" + ver + ".jar";
-        File updateFolder = new File("plugins");
-        File targetFile = new File(updateFolder, currentJarName);
-        downloadFile(downloadUrl, targetFile, sender);
+    public void update(JavaPlugin plugin, String ver, CommandSender sender, Locale locale) {
+        String currentVersion = plugin.getDescription().getVersion();
+        if (!isNewerVersion(currentVersion, ver)) {
+            sender.sendMessage(locale.updatesNotFound());
+            return;
+        }
+        File installed = new File(URI.create(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().toExternalForm()));
+        String downloadUrl = "https://github.com/Enc0urager/GreatCombat/releases/download/" + ver + "/GreatCombat-" + ver + ".jar";
+        try {
+            File updateFolder = Bukkit.getUpdateFolderFile();
+            if (!updateFolder.exists()) {
+                if (updateFolder.mkdirs()) {
+                    sender.sendMessage(locale.updateFolderCreated());
+                } else {
+                    sender.sendMessage(locale.updateFolderCreateError());
+                    return;
+                }
+            }
+            File targetFile = new File(updateFolder, installed.getName());
+            downloadFile(downloadUrl, targetFile, sender);
+            sender.sendMessage(locale.updated());
+        } catch (IOException e) {
+            sender.sendMessage(locale.errorUpdates() + e.getMessage());
+        }
     }
 
-    @SneakyThrows
-    private void downloadFile(String fileURL, File targetFile, CommandSender sender) {
+    public void downloadFile(String fileURL, File targetFile, CommandSender sender) throws IOException {
         URL url = new URL(fileURL);
         URLConnection connection = url.openConnection();
         int fileSize = connection.getContentLength();
@@ -54,12 +70,12 @@ public class UpdateUtils {
         try (BufferedInputStream in = new BufferedInputStream(connection.getInputStream());
              FileOutputStream out = new FileOutputStream(targetFile)) {
 
-            byte[] data = new byte[1024];
+            byte[] data = new byte[2048];
             int bytesRead;
             int totalBytesRead = 0;
             int lastPercentage = 0;
 
-            while ((bytesRead = in.read(data, 0, 1024)) != -1) {
+            while ((bytesRead = in.read(data)) != -1) {
                 out.write(data, 0, bytesRead);
                 totalBytesRead += bytesRead;
                 int progressPercentage = (int) ((double) totalBytesRead / fileSize * 100);
@@ -68,7 +84,7 @@ public class UpdateUtils {
                     lastPercentage = progressPercentage;
                     int downloadedKB = totalBytesRead / 1024;
                     int fullSizeKB = fileSize / 1024;
-                    sender.sendMessage(downloadedKB + "/" + fullSizeKB + "KB (" + progressPercentage + "%)");
+                    sender.sendMessage("§aЗагрузка: " + downloadedKB + "/" + fullSizeKB + "KB (" + progressPercentage + "%)");
                 }
             }
         }

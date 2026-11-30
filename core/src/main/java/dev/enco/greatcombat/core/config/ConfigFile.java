@@ -55,7 +55,7 @@ public class ConfigFile {
 
     private static final Map<String, Integer> versions = Map.of(
             "config", 6,
-            "logger", 3,
+            "logger", 4,
             "messages", 2,
             "scoreboard", 2
     );

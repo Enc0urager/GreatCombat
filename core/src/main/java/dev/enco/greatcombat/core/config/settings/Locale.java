@@ -10,6 +10,8 @@ public record Locale(
         List<String> updatesFound,
         String updatesNotFound,
         String errorUpdates,
+        String updateFolderCreated,
+        String updateFolderCreateError,
         List<String> outdatedCore,
         String tabDiscardedInstance,
         String sbProvider,

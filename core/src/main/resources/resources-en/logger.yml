@@ -8,6 +8,8 @@ updates-found:
   - "Or use /combat update"
 updates-not-found: "You're using latest version of plugin"
 updates-error: 'Unable to check updates - '
+update-folder-created: "Created the update folder"
+update-folder-create-error: "Could not create the update folder"
 outdated-core:
   - "ATTENTION! You're running an outdated server §6(CraftBukkit/Spigot)"
   - "This plugin requires §6Paper §cor a fork §6(e.g. Purpur)"
@@ -56,4 +58,4 @@ updated: "Plugin updated, restart server to apply update"
 lang-error: "Unable to hook into LangHelper - "
 lang-success: "Successfully hooked into LangHelper using {0} locale"
 # Don't change it !!!
-config-version: 3
+config-version: 4

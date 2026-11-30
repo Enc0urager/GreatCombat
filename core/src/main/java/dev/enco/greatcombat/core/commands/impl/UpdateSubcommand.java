@@ -24,16 +24,10 @@ public class UpdateSubcommand implements Subcommand {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull String[] args) {
-        taskManager.getGlobalScheduler().runAsync(() -> UpdateUtils.check(configManager.getLocale(), ver -> {
-            String current = plugin.getDescription().getVersion();
+        taskManager.getGlobalScheduler().runAsync(() -> {
             Locale locale = configManager.getLocale();
-            if (!UpdateUtils.isNewerVersion(current, ver)) {
-                sender.sendMessage(locale.updatesNotFound());
-                return;
-            }
-            UpdateUtils.update(plugin, ver, sender);
-            sender.sendMessage(locale.updated());
-        }));
+            UpdateUtils.check(locale, ver -> UpdateUtils.update(plugin, ver, sender, locale));
+        });
         return true;
     }
 

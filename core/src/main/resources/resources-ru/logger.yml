@@ -8,6 +8,8 @@ updates-found:
   - "Или используйте /combat update"
 updates-not-found: "Вы используете последнюю версию плагина"
 updates-error: 'Не удалось проверить обновления - '
+update-folder-created: "Создана папка для обновлений"
+update-folder-create-error: "Не удалось создать папку для обновлений"
 outdated-core:
   - "ВНИМАНИЕ! Вы используете устаревшее ядро §6(CraftBukkit/Spigot)"
   - "Для этого плагина требуется §6Paper §cили его форк §6(например Purpur)"
@@ -56,4 +58,4 @@ updated: "Плагин обновлён, перезапустите сервер
 lang-error: "Ошибка при подключении к LangHelper - "
 lang-success: "LangHelper успешно подключён, используем язык {0}"
 # Не менять !!!
-config-version: 3
+config-version: 4

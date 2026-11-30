@@ -10,7 +10,6 @@ import dev.enco.greatcombat.api.managers.ITaskManager;
 import dev.enco.greatcombat.api.models.PowerupType;
 import dev.enco.greatcombat.core.actions.ActionFactory;
 import dev.enco.greatcombat.core.config.settings.*;
-import dev.enco.greatcombat.core.config.settings.Locale;
 import dev.enco.greatcombat.core.listeners.CommandsType;
 import dev.enco.greatcombat.core.utils.EnumUtils;
 import dev.enco.greatcombat.core.utils.LangUtils;
@@ -33,7 +32,10 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.text.MessageFormat;
 import java.time.ZoneId;
-import java.util.*;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -148,6 +150,8 @@ public class ConfigManager {
                 lang.getStringList("updates-found"),
                 lang.getString("updates-not-found"),
                 lang.getString("updates-error"),
+                lang.getString("update-folder-created"),
+                lang.getString("update-folder-create-error"),
                 lang.getStringList("outdated-core"),
                 lang.getString("tab-discarded-instance"),
                 lang.getString("scoreboard-provider"),

@@ -24,6 +24,7 @@ public record Locale(
         String barColorError,
         String barStyleError,
         String projectileError,
+        String teleportCauseError,
         List<String> commandHelp,
         String playerNotFound,
         String notSpecifiedPlayer,

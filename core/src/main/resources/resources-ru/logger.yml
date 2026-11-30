@@ -27,6 +27,7 @@ bar-style-error: "Стиль BossBar {0} не существует"
 material-null: 'Материал не указан в {0}'
 material-error: "Материал {0} не существует"
 projectile-error: "Тип снаряда {0} не существует"
+teleport-cause-error: "Неизвестная причина телепортации: {0}"
 command-help:
   - 'Список команд GreatCombat'
   - '/combat stop (Игрок) - Остановить бой для игрока'
@@ -55,4 +56,4 @@ updated: "Плагин обновлён, перезапустите сервер
 lang-error: "Ошибка при подключении к LangHelper - "
 lang-success: "LangHelper успешно подключён, используем язык {0}"
 # Не менять !!!
-config-version: 2
+config-version: 3

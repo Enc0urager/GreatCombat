@@ -27,6 +27,7 @@ bar-style-error: "BossBar style {0} doesn't exist"
 material-null: 'Material is null at context {0}'
 material-error: "Material {0} doesn't exist"
 projectile-error: "Projectile type {0} doesn't exist"
+teleport-cause-error: "Unknown teleport cause: {0}"
 command-help:
   - 'GreatCombat commands help'
   - '/combat stop (Player) - Stop combat for player'
@@ -55,4 +56,4 @@ updated: "Plugin updated, restart server to apply update"
 lang-error: "Unable to hook into LangHelper - "
 lang-success: "Successfully hooked into LangHelper using {0} locale"
 # Don't change it !!!
-config-version: 2
+config-version: 3

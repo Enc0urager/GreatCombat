@@ -162,6 +162,7 @@ public class ConfigManager {
                 lang.getString("bar-color-error"),
                 lang.getString("bar-style-error"),
                 lang.getString("projectile-error"),
+                lang.getString("teleport-cause-error"),
                 lang.getStringList("command-help"),
                 lang.getString("player-not-found"),
                 lang.getString("specify-player"),
@@ -200,7 +201,7 @@ public class ConfigManager {
     private void setupSettings(FileConfiguration config) {
         settings = new Settings(
                 config.getInt("pvp-time"),
-                EnumUtils.toEnumSet(config.getStringList("allowed-teleportations-cause"), PlayerTeleportEvent.TeleportCause.class, c -> Logger.warn("Unknown teleport cause " + c)),
+                EnumUtils.toEnumSet(config.getStringList("allowed-teleportations-cause"), PlayerTeleportEvent.TeleportCause.class, c -> Logger.warn(MessageFormat.format(locale.teleportCauseError(), c))),
                 ImmutableSet.copyOf(config.getStringList("ignored-worlds")),
                 config.getBoolean("kill-on-leave"),
                 config.getBoolean("kill-on-kick"),

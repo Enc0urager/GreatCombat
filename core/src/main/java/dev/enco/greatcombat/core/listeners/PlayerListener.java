@@ -161,17 +161,19 @@ public class PlayerListener implements Listener {
         Commands commands = configManager.getCommands();
         Messages messages = configManager.getMessages();
         for (String s : commands.playerCommands()) {
-            if (command.startsWith(s)) {
-                try {
-                    String targetName = command.split(" ")[1];
-                    Player player = Bukkit.getPlayer(targetName);
-                    if (player != null && combatManager.isInCombat(player.getUniqueId())) {
-                        e.setCancelled(true);
-                        messages.onPlayerCommand().execute(sender, targetName);
-                        break;
-                    }
-                } catch (IndexOutOfBoundsException ignored) {
-                }
+            if (!command.startsWith(s)) {
+                continue;
+            }
+            String[] otherArgs = command.replace(s, "").split(" ");
+            if (otherArgs.length <= 1) {
+                break;
+            }
+            String targetName = otherArgs[1];
+            Player player = Bukkit.getPlayer(targetName);
+            if (player != null && combatManager.isInCombat(player.getUniqueId())) {
+                e.setCancelled(true);
+                messages.onPlayerCommand().execute(sender, targetName);
+                break;
             }
         }
     }

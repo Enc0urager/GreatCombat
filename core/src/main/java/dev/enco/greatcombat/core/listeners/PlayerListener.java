@@ -163,7 +163,7 @@ public class PlayerListener implements Listener {
         for (String s : commands.playerCommands()) {
             if (command.startsWith(s)) {
                 try {
-                    String targetName = command.replace(s, "").split(" ")[1];
+                    String targetName = command.split(" ")[1];
                     Player player = Bukkit.getPlayer(targetName);
                     if (player != null && combatManager.isInCombat(player.getUniqueId())) {
                         e.setCancelled(true);

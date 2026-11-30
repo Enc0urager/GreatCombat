@@ -168,8 +168,7 @@ public class CombatListener implements Listener {
         Settings settings = configManager.getSettings();
         if (remainingTime < settings.minTime()) {
             combatManager.stopCombat(user);
-        }
-        else {
+        } else {
             messages.onTick().execute(user.asPlayer(), Time.format((int) (remainingTime / 1000L)));
             user.updateBoardAndBar(remainingTime);
         }

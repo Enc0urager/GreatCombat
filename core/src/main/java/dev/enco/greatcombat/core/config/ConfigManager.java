@@ -71,10 +71,6 @@ public class ConfigManager {
         setupLogger();
         LangUtils.setup(this);
         Time.setConfigManager(this);
-        ConfigurationSection colorizerSection = mainConfig.getConfigurationSection("colorizer");
-        if (colorizerSection == null) {
-            mainConfig.createSection("colorizer");
-        }
         Colorizer.setColorizer(mainConfig.getString("colorizer", "LEGACY"));
         setupScoreboard();
         FileConfiguration messagesConfig = FilesHandler.getConfigFile("messages").get();

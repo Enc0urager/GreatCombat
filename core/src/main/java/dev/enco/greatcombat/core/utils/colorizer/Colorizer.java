@@ -12,10 +12,7 @@ public class Colorizer {
     private IColorizer colorizer;
 
     public void setColorizer(String type) {
-        switch (type) {
-            case "MINIMESSAGE" -> colorizer = new MinimessageIColorizer();
-            default -> colorizer = new LegacyIColorizer();
-        }
+        colorizer = "MINIMESSAGE".equalsIgnoreCase(type) ? new MinimessageIColorizer() : new LegacyIColorizer();
     }
 
     public String colorize(String message) {

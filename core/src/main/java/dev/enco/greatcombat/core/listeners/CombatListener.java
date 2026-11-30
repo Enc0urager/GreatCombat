@@ -29,10 +29,7 @@ public class CombatListener implements Listener {
     private final IScoreboardManager scoreboardManager;
     private final ICooldownManager cooldownManager;
 
-    @EventHandler(
-            priority = EventPriority.LOWEST,
-            ignoreCancelled = true
-    )
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onPreStart(CombatPreStartEvent e) {
         Player damager = e.getDamager();
         Player target = e.getTarget();
@@ -51,20 +48,14 @@ public class CombatListener implements Listener {
         }
     }
 
-    @EventHandler(
-            priority = EventPriority.MONITOR,
-            ignoreCancelled = true
-    )
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onContinue(CombatContinueEvent e) {
         long now = System.currentTimeMillis();
         e.getTarget().refresh(now);
         e.getDamager().refresh(now);
     }
 
-    @EventHandler(
-            priority = EventPriority.MONITOR,
-            ignoreCancelled = true
-    )
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onJoin(CombatJoinEvent e) {
         IUser user = e.isDamagerJoiner() ? e.getTarget() : e.getDamager();
         IUser joiner = e.isDamagerJoiner() ? e.getDamager() : e.getTarget();
@@ -78,10 +69,7 @@ public class CombatListener implements Listener {
         processStart(joiner, powerups, now, e.getDamager().getPlayerUUID().equals(joiner.getPlayerUUID()));
     }
 
-    @EventHandler(
-            priority = EventPriority.MONITOR,
-            ignoreCancelled = true
-    )
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onStart(CombatStartEvent e) {
         IUser damager = e.getDamager();
         IUser target = e.getTarget();
@@ -99,10 +87,7 @@ public class CombatListener implements Listener {
         messages.onStartTarget().execute(targetPlayer, damagerPlayer.getName());
     }
 
-    @EventHandler(
-            priority = EventPriority.MONITOR,
-            ignoreCancelled = true
-    )
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMerge(CombatMergeEvent e) {
         IUser damager = e.getDamager();
         IUser target = e.getTarget();
@@ -129,9 +114,7 @@ public class CombatListener implements Listener {
         user2.addOpponent(user1);
     }
 
-    @EventHandler(
-            priority = EventPriority.MONITOR
-    )
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onEndCombat(CombatEndEvent e) {
         IUser user = e.getUser();
         WrappedTask<?> runnable = user.getRunnable();
@@ -148,9 +131,7 @@ public class CombatListener implements Listener {
         cooldownManager.clearPlayerCooldowns(player);
     }
 
-    @EventHandler(
-            priority = EventPriority.MONITOR
-    )
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onCombatQuit(PlayerLeaveInCombatEvent e) {
         IUser user = e.getUser();
         combatManager.stopCombat(user);
@@ -163,9 +144,7 @@ public class CombatListener implements Listener {
         }
     }
 
-    @EventHandler(
-            priority = EventPriority.MONITOR
-    )
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onCombatKick(PlayerKickInCombatEvent e) {
         IUser user = e.getUser();
         combatManager.stopCombat(user);
@@ -181,9 +160,7 @@ public class CombatListener implements Listener {
         }
     }
 
-    @EventHandler(
-            priority = EventPriority.MONITOR
-    )
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onCombatTick(CombatTickEvent e) {
         IUser user = e.getUser();
         long remainingTime = user.getRemaining();

@@ -43,10 +43,7 @@ public class PlayerListener implements Listener {
     private final ICooldownManager cooldownManager;
     private final PluginManager pm = Bukkit.getPluginManager();
 
-    @EventHandler(
-            priority = EventPriority.MONITOR,
-            ignoreCancelled = true
-    )
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent e) {
         if (e.getEntity() instanceof Player target) {
             Player damager = getDamager(e.getDamager());
@@ -85,6 +82,8 @@ public class PlayerListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
+        // Небольшая заметка по квит ивенту - он вызывается после кик ивента всегда.
+        // Фича ли это новых версий хз, я не углублялся в тот участок кода, но сам факт, в итоге мы получим 2 ивента если игрок кикнулся
         Player player = e.getPlayer();
         UUID uuid = player.getUniqueId();
         IUser user = combatManager.getUser(uuid);
@@ -103,9 +102,7 @@ public class PlayerListener implements Listener {
         }
     }
 
-    @EventHandler(
-            priority = EventPriority.LOWEST
-    )
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onPreprocess(PlayerCommandPreprocessEvent e) {
         Player player = e.getPlayer();
         if (player.hasPermission("greatcombat.commands.bypass")) {
@@ -194,40 +191,36 @@ public class PlayerListener implements Listener {
         e.setCancelled(true);
     }
 
-    @EventHandler(
-            priority = EventPriority.LOWEST
-    )
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onSend(PlayerCommandSendEvent e) {
         Player player = e.getPlayer();
         if (player.hasPermission("greatcombat.commands.bypass")) {
             return;
         }
         UUID uuid = player.getUniqueId();
-        if (combatManager.isInCombat(uuid)) {
-            Commands commands = configManager.getCommands();
-            if (commands.changeComplete()) {
-                Map<String, Set<String>> cmds = commands.commands();
-                if (!cmds.isEmpty()) {
-                    switch (commands.changeType()) {
-                        case WHITELIST: {
-                            e.getCommands().clear();
-                            e.getCommands().addAll(cmds.keySet());
-                            break;
-                        }
-                        case BLACKLIST: {
-                            e.getCommands().removeAll(cmds.keySet());
-                            break;
-                        }
+        if (!combatManager.isInCombat(uuid)) {
+            return;
+        }
+        Commands commands = configManager.getCommands();
+        if (commands.changeComplete()) {
+            Map<String, Set<String>> cmds = commands.commands();
+            if (!cmds.isEmpty()) {
+                switch (commands.changeType()) {
+                    case WHITELIST: {
+                        e.getCommands().clear();
+                        e.getCommands().addAll(cmds.keySet());
+                        break;
+                    }
+                    case BLACKLIST: {
+                        e.getCommands().removeAll(cmds.keySet());
+                        break;
                     }
                 }
             }
         }
     }
 
-    @EventHandler(
-            priority = EventPriority.HIGHEST,
-            ignoreCancelled = true
-    )
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDeath(PlayerDeathEvent e) {
         Player player = e.getEntity();
         UUID uuid = player.getUniqueId();
@@ -244,24 +237,25 @@ public class PlayerListener implements Listener {
         }
         Player player = e.getPlayer();
         UUID uuid = player.getUniqueId();
-        if (combatManager.isInCombat(uuid)) {
-            ItemStack is = player.getInventory().getItem(e.getNewSlot());
-            if (is == null) {
-                return;
-            }
-            ICooldownItem item = cooldownManager.getCooldownItem(is);
-            if (item == null) {
-                return;
-            }
-            if (cooldownManager.hasCooldown(uuid, item)) {
-                actionMap.execute(
-                        player,
-                        item.translation(),
-                        Time.format(
-                                cooldownManager.getCooldownTime(uuid, item)
-                        )
-                );
-            }
+        if (!combatManager.isInCombat(uuid)) {
+            return;
+        }
+        ItemStack is = player.getInventory().getItem(e.getNewSlot());
+        if (is == null) {
+            return;
+        }
+        ICooldownItem item = cooldownManager.getCooldownItem(is);
+        if (item == null) {
+            return;
+        }
+        if (cooldownManager.hasCooldown(uuid, item)) {
+            actionMap.execute(
+                    player,
+                    item.translation(),
+                    Time.format(
+                            cooldownManager.getCooldownTime(uuid, item)
+                    )
+            );
         }
     }
 

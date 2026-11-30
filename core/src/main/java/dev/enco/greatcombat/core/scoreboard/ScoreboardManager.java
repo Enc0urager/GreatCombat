@@ -132,7 +132,7 @@ public class ScoreboardManager implements IScoreboardManager {
         List<String> opponentsList = new ArrayList<>();
         Set<IUser> opponents = user.getOpponents();
         if (opponents.isEmpty()) {
-            opponentsList.add(boardSettings.empty());
+            opponentsList.add(Placeholders.replace(user.asPlayer(), boardSettings.empty()));
         }
         for (IUser opponent : opponents) {
             opponentsList.add(Placeholders.replaceInBoard(opponent.asPlayer(), boardSettings.opponent()));

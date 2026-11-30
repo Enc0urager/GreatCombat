@@ -13,7 +13,7 @@ public class BroadcastTitleAction implements Action<TitleContext> {
         String title = Placeholders.replaceInMessage(player, context.title(), replacement);
         String subtitle = Placeholders.replaceInMessage(player, context.subtitle(), replacement);
         for (Player p : Bukkit.getOnlinePlayers()) {
-            p.sendTitle(title, subtitle, context.fadeIn(), context.fadeIn(), context.fadeOut());
+            p.sendTitle(title, subtitle, context.fadeIn(), context.stayIn(), context.fadeOut());
         }
     }
 }

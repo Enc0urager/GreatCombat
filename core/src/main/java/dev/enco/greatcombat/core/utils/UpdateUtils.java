@@ -8,18 +8,28 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.*;
+import java.lang.module.ModuleDescriptor.Version;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.function.Consumer;
 
 @UtilityClass
 public class UpdateUtils {
+
+    public boolean isNewerVersion(String currentVersion, String remoteVersion) {
+        return Version.parse(remoteVersion).compareTo(Version.parse(currentVersion)) > 0;
+    }
+
     public void check(Locale locale, Consumer<String> consumer) {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(
                 new URL("https://raw.githubusercontent.com/Enc0urager/GreatCombat/master/VERSION")
                         .openStream()))) {
-            consumer.accept(reader.readLine().trim());
-        } catch (IOException e) {
+            String line = reader.readLine();
+            if (line == null) {
+                throw new IOException("Empty VERSION file");
+            }
+            consumer.accept(line.trim());
+        } catch (IOException | IllegalArgumentException e) {
             Logger.warn(locale.errorUpdates() + e);
         }
 

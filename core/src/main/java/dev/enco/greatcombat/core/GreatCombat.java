@@ -69,7 +69,7 @@ public final class GreatCombat extends JavaPlugin implements GreatCombatPlugin {
         Logger.info(locale.authorVersion() + this.getDescription().getVersion());
         if (configManager.isCheckUpdates()) {
             getManager(ITaskManager.class).getGlobalScheduler().runLaterAsync(() -> UpdateUtils.check(locale, version -> {
-                if (getDescription().getVersion().equals(version)) {
+                if (!UpdateUtils.isNewerVersion(getDescription().getVersion(), version)) {
                     Logger.info(locale.updatesNotFound());
                 } else {
                     for (String s : locale.updatesFound()) {

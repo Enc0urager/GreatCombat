@@ -27,7 +27,7 @@ public class UpdateSubcommand implements Subcommand {
         taskManager.getGlobalScheduler().runAsync(() -> UpdateUtils.check(configManager.getLocale(), ver -> {
             String current = plugin.getDescription().getVersion();
             Locale locale = configManager.getLocale();
-            if (ver.equals(current)) {
+            if (!UpdateUtils.isNewerVersion(current, ver)) {
                 sender.sendMessage(locale.updatesNotFound());
                 return;
             }

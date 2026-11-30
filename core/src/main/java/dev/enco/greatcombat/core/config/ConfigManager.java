@@ -198,14 +198,6 @@ public class ConfigManager {
     }
 
     private void setupSettings(FileConfiguration config) {
-        List<EntityType> ignored = new ArrayList<>();
-        for (String type : config.getStringList("ignored-projectile")) {
-            try {
-                ignored.add(EntityType.valueOf(type));
-            } catch (IllegalArgumentException e) {
-                Logger.warn(MessageFormat.format(locale.projectileError(), type));
-            }
-        }
         settings = new Settings(
                 config.getInt("pvp-time"),
                 EnumUtils.toEnumSet(config.getStringList("allowed-teleportations-cause"), PlayerTeleportEvent.TeleportCause.class, c -> Logger.warn("Unknown teleport cause " + c)),
@@ -215,7 +207,7 @@ public class ConfigManager {
                 ImmutableSet.copyOf(config.getStringList("kick-messages")),
                 config.getLong("tick-interval"),
                 config.getLong("time-to-stop"),
-                ImmutableSet.copyOf(ignored)
+                EnumUtils.toEnumSet(config.getStringList("ignored-projectile"), EntityType.class, c -> Logger.warn(MessageFormat.format(locale.projectileError(), c)))
         );
     }
 

@@ -15,6 +15,6 @@ public record Settings(
         ImmutableSet<String> kickMessages,
         long tickInterval,
         long minTime,
-        ImmutableSet<EntityType> ignoredProjectile
+        EnumSet<EntityType> ignoredProjectile
 ) {
 }

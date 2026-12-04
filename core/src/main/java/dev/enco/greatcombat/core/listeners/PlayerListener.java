@@ -92,7 +92,7 @@ public class PlayerListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onKick(PlayerKickEvent e) {
         Player player = e.getPlayer();
         UUID uuid = player.getUniqueId();
@@ -102,7 +102,7 @@ public class PlayerListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onPreprocess(PlayerCommandPreprocessEvent e) {
         Player player = e.getPlayer();
         if (player.hasPermission("greatcombat.commands.bypass")) {
@@ -175,7 +175,7 @@ public class PlayerListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent e) {
         Settings settings = configManager.getSettings();
         if (settings.allowedTpCause().contains(e.getCause())) {
@@ -191,7 +191,7 @@ public class PlayerListener implements Listener {
         e.setCancelled(true);
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onSend(PlayerCommandSendEvent e) {
         Player player = e.getPlayer();
         if (player.hasPermission("greatcombat.commands.bypass")) {
@@ -202,19 +202,20 @@ public class PlayerListener implements Listener {
             return;
         }
         Commands commands = configManager.getCommands();
-        if (commands.changeComplete()) {
-            Map<String, Set<String>> cmds = commands.commands();
-            if (!cmds.isEmpty()) {
-                switch (commands.changeType()) {
-                    case WHITELIST: {
-                        e.getCommands().clear();
-                        e.getCommands().addAll(cmds.keySet());
-                        break;
-                    }
-                    case BLACKLIST: {
-                        e.getCommands().removeAll(cmds.keySet());
-                        break;
-                    }
+        if (!commands.changeComplete()) {
+            return;
+        }
+        Map<String, Set<String>> cmds = commands.commands();
+        if (!cmds.isEmpty()) {
+            switch (commands.changeType()) {
+                case WHITELIST: {
+                    e.getCommands().clear();
+                    e.getCommands().addAll(cmds.keySet());
+                    break;
+                }
+                case BLACKLIST: {
+                    e.getCommands().removeAll(cmds.keySet());
+                    break;
                 }
             }
         }
@@ -259,7 +260,7 @@ public class PlayerListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onGlide(EntityToggleGlideEvent e) {
         if (configManager.isElytraGlideAllowed()) {
             return;

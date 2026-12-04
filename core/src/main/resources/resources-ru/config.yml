@@ -132,6 +132,7 @@ preventable-items:
 allowed-teleportations-cause:
   - CHORUS_FRUIT
   - ENDER_PEARL
+  - UNKNOWN
 # Миры, где бой не может начаться
 ignored-worlds: [ ]
 # Бой не начнется, если атакующий имеет эти усиления

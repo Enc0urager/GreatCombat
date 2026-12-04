@@ -137,6 +137,7 @@ preventable-items:
 allowed-teleportations-cause:
   - CHORUS_FRUIT
   - ENDER_PEARL
+  - UNKNOWN
 # Worlds where combat couldn't start
 ignored-worlds: [ ]
 # Combat couldn't start if player has this powerups

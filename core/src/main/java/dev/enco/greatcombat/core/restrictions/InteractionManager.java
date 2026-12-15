@@ -281,7 +281,7 @@ public class InteractionManager implements IInteractionManager {
 
         registerMapping(EntityDamageByEntityEvent.class, newHandler(
                 "PROJECTILE_HIT_PLAYER",
-                e -> e.getDamager() instanceof Projectile p
+                e -> e.getEntity() instanceof Player && e.getDamager() instanceof Projectile p
                         && p.getShooter() instanceof Player,
                 e -> (Player) ((Projectile) e.getDamager()).getShooter(),
                 e -> {

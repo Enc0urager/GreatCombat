@@ -25,6 +25,8 @@ import java.util.Set;
  */
 @Singleton
 public class ScoreboardManager implements IScoreboardManager {
+    private static final int MAX_OPPONENTS = 16;
+    private static final int MAX_LINES = 21;
     private final ConfigManager configManager;
     private ScoreboardProvider provider;
 
@@ -111,8 +113,11 @@ public class ScoreboardManager implements IScoreboardManager {
         Scoreboard boardSettings = configManager.getScoreboard();
         List<String> replaced = new ArrayList<>(boardSettings.lines().size());
         for (String line : boardSettings.lines()) {
+            if (replaced.size() == MAX_LINES) {
+                break;
+            }
             if (line.contains("{opponents}")) {
-                replaced.addAll(getOpponents(user));
+                addOpponents(user, replaced);
             } else {
                 replaced.add(Placeholders.replace(user.asPlayer(), line.replace("{time}", time)));
             }
@@ -121,22 +126,26 @@ public class ScoreboardManager implements IScoreboardManager {
     }
 
     /**
-     * Generates the formatted opponent list for the scoreboard.
-     * Returns a specific message if the user has no opponents.
+     * Appends one formatted line per opponent, up to {@value #MAX_OPPONENTS} opponents
+     * and {@value #MAX_LINES} total scoreboard lines.
+     * If the user has no opponents, appends the configured {@code empty} line instead.
      *
-     * @param user User to get opponents for
-     * @return List of formatted opponent entries or empty state message
+     * @param user  The user whose opponents are displayed
+     * @param lines The scoreboard lines to append to
      */
-    private List<String> getOpponents(IUser user) {
+    private void addOpponents(IUser user, List<String> lines) {
         Scoreboard boardSettings = configManager.getScoreboard();
-        List<String> opponentsList = new ArrayList<>();
         Set<IUser> opponents = user.getOpponents();
         if (opponents.isEmpty()) {
-            opponentsList.add(Placeholders.replace(user.asPlayer(), boardSettings.empty()));
+            lines.add(Placeholders.replace(user.asPlayer(), boardSettings.empty()));
+            return;
         }
+        int limit = Math.min(MAX_LINES, lines.size() + MAX_OPPONENTS);
         for (IUser opponent : opponents) {
-            opponentsList.add(Placeholders.replaceInBoard(opponent.asPlayer(), boardSettings.opponent()));
+            if (lines.size() == limit) {
+                break;
+            }
+            lines.add(Placeholders.replaceInBoard(opponent.asPlayer(), boardSettings.opponent()));
         }
-        return opponentsList;
     }
 }

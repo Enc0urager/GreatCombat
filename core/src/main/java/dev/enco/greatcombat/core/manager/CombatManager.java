@@ -47,6 +47,14 @@ public class CombatManager implements ICombatManager {
         playersInCombat.clear();
     }
 
+    public void stopAll() {
+        for (IUser user : playersInCombat.values().toArray(new IUser[0])) {
+            if (getUser(user.getPlayerUUID()) == user) {
+                stopCombat(user);
+            }
+        }
+    }
+
     /**
      * Checks if the player with the specified UUID is in combat
      *

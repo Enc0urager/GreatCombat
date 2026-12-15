@@ -9,11 +9,13 @@ import dev.enco.greatcombat.api.managers.IPreventionManager;
 import dev.enco.greatcombat.api.models.ICooldownItem;
 import dev.enco.greatcombat.api.models.IPreventableItem;
 import dev.enco.greatcombat.api.models.InteractionHandler;
+import dev.enco.greatcombat.api.models.PreventionType;
 import dev.enco.greatcombat.core.config.ConfigManager;
 import dev.enco.greatcombat.core.utils.Time;
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Trident;
@@ -34,6 +36,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +58,7 @@ public class InteractionManager implements IInteractionManager {
     private final Object2ObjectMap<String, InteractionHandler<?>> nameMap = new Object2ObjectOpenHashMap<>(); // Это зачем-то нужно, но надо понять зачем
     private final ReferenceSet<Class<? extends Event>> registeredListeners = new ReferenceOpenHashSet<>();
     private final Map<EntityDamageByEntityEvent, List<DamageCooldown>> damageCooldowns = new HashMap<>();
+    private final Map<Material, WrappedItem> blockItems = new EnumMap<>(Material.class);
 
     private record DamageCooldown(Player player, ICooldownItem item, boolean shieldBlock) {}
 
@@ -156,6 +160,16 @@ public class InteractionManager implements IInteractionManager {
         if (!combatManager.isInCombat(player.getUniqueId())) {
             return false;
         }
+        if (event instanceof PlayerInteractEvent interaction && interaction.getClickedBlock() != null) {
+            Material block = interaction.getClickedBlock().getType();
+            if (block.isItem()) {
+                WrappedItem wrapped = blockItems.computeIfAbsent(block, type -> WrappedItem.wrap(new ItemStack(type)));
+                if (isPrevented(player, preventionManager.getPreventableItem(wrapped), h.name(), PreventionType.INTERACTED_BLOCK)) {
+                    interaction.setCancelled(true);
+                    return true;
+                }
+            }
+        }
         for (Function<T, ItemStack> itemExt : h.itemExtractor()) {
             ItemStack itemStack = itemExt.apply(event);
             if (itemStack == null) {
@@ -195,15 +209,17 @@ public class InteractionManager implements IInteractionManager {
                 cooldownManager.putCooldown(player.getUniqueId(), player, cooldownItem);
             }
         }
-        IPreventableItem preventionItem = preventionManager.getPreventableItem(wrapped);
-        if (preventionItem != null && matchesHandler(preventionItem.handlers(), handler.name())) {
-            if (player.hasPermission("greatcombat.prevention.bypass")) {
-                return false;
-            }
-            configManager.getMessages().onInteract().execute(player, preventionItem.translation());
-            return true;
+        return isPrevented(player, preventionManager.getPreventableItem(wrapped), handler.name(),
+                event instanceof PlayerInteractEvent ? PreventionType.INTERACTED_ITEM : null);
+    }
+
+    private boolean isPrevented(Player player, IPreventableItem item, String handler, PreventionType type) {
+        if (item == null || (type != null && !item.types().contains(type))
+                || !matchesHandler(item.handlers(), handler) || player.hasPermission("greatcombat.prevention.bypass")) {
+            return false;
         }
-        return false;
+        configManager.getMessages().onInteract().execute(player, item.translation());
+        return true;
     }
 
     @Override

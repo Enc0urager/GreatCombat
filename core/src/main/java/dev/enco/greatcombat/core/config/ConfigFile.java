@@ -57,7 +57,7 @@ public class ConfigFile {
             "config", 6,
             "logger", 4,
             "messages", 2,
-            "scoreboard", 2
+            "scoreboard", 3
     );
     private static final Set<String> IGNORED = Set.of("preventable-items", "items-cooldowns");
 
@@ -97,14 +97,15 @@ public class ConfigFile {
                 }
             }
 
-            if (name.equals("scoreboard") && ver == 1) {
-                fileConfiguration.set(
-                        "opponent",
-                        fileConfiguration.getString("opponent", "&f{player} &c{health}❤ &9{ping}⇄")
-                                .replace("{player}", "{0}")
-                                .replace("{health}", "{1}")
-                                .replace("{ping}", "{2}")
-                );
+            if (name.equals("scoreboard") && ver < 3) {
+                List<String> lines = fileConfiguration.getStringList("lines");
+                lines.replaceAll(line -> line.replace("{time}", "%time%").replace("{opponents}", "%opponents%"));
+                fileConfiguration.set("lines", lines);
+                String opponent = fileConfiguration.getString("opponent")
+                        .replace("{player}", "%player%")
+                        .replace("{health}", "%health%")
+                        .replace("{ping}", "%ping%");
+                fileConfiguration.set("opponent", migrateText(opponent, "%player%", "%health%", "%ping%"));
             }
 
             fileConfiguration.set("config-version", latest);
@@ -112,6 +113,16 @@ public class ConfigFile {
             reload();
             def.close();
         }
+    }
+
+    private String migrateText(String text, String... placeholders) {
+        for (int i = 0; i < placeholders.length; i++) {
+            text = text.replace("{" + i + "}", placeholders[i]);
+            if (text.contains("{}")) {
+                text = text.replaceFirst("\\{\\}", placeholders[i]);
+            }
+        }
+        return text;
     }
 
     public FileConfiguration get() {

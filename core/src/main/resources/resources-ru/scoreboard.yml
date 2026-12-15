@@ -2,13 +2,13 @@ enable: true
 title: '&cРежим боя'
 lines:
   - ''
-  - '&fПодождите &c{time}'
+  - '&fПодождите &c%time%'
   - '&fПеред выходом с сервера'
   - ''
   - '&cПротивники:'
-  - '{opponents}'
+  - '%opponents%'
   - ''
-opponent: '&f{0} &c{1}❤ &9{2}⇄'
+opponent: '&f%player% &c%health%❤ &9%ping%⇄'
 empty: '&7Отсутствуют'
 # Не менять !!!
-config-version: 2
+config-version: 3

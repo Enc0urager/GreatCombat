@@ -2,13 +2,13 @@ enable: true
 title: '&cCombat'
 lines:
   - ''
-  - '&fWait &c{time}'
+  - '&fWait &c%time%'
   - '&fBefore leave the server'
   - ''
   - '&cOpponents:'
-  - '{opponents}'
+  - '%opponents%'
   - ''
-opponent: '&f{0} &c{1}❤ &9{2}⇄'
+opponent: '&f%player% &c%health%❤ &9%ping%⇄'
 empty: '&7Empty'
 # Don't change it !!!
-config-version: 2
+config-version: 3

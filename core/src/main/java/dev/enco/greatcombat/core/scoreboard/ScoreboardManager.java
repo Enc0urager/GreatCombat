@@ -116,10 +116,10 @@ public class ScoreboardManager implements IScoreboardManager {
             if (replaced.size() == MAX_LINES) {
                 break;
             }
-            if (line.contains("{opponents}")) {
+            if (line.contains("%opponents%")) {
                 addOpponents(user, replaced);
             } else {
-                replaced.add(Placeholders.replace(user.asPlayer(), line.replace("{time}", time)));
+                replaced.add(Placeholders.replace(user.asPlayer(), line.replace("%time%", time)));
             }
         }
         return replaced;

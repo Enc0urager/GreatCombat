@@ -169,7 +169,7 @@ public class PlayerListener implements Listener {
             Player player = Bukkit.getPlayer(targetName);
             if (player != null && combatManager.isInCombat(player.getUniqueId())) {
                 e.setCancelled(true);
-                messages.onPlayerCommand().execute(sender, targetName);
+                messages.onPlayerCommand().execute(sender, "%player%", targetName);
                 break;
             }
         }
@@ -250,13 +250,8 @@ public class PlayerListener implements Listener {
             return;
         }
         if (cooldownManager.hasCooldown(uuid, item)) {
-            actionMap.execute(
-                    player,
-                    item.translation(),
-                    Time.format(
-                            cooldownManager.getCooldownTime(uuid, item)
-                    )
-            );
+            actionMap.execute(player, "%item%", item.translation(),
+                    "%time%", Time.format(cooldownManager.getCooldownTime(uuid, item)));
         }
     }
 

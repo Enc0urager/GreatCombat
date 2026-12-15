@@ -13,40 +13,40 @@ bossbar:
   #Bossbar color
   color: RED
   #Bossbar title
-  title: '&cCombat &7| &fWait: &6{time}'
+  title: '&cCombat &7| &fWait: &6%time%'
   #Will the bossbar occupancy scale decrease along with the time until the end of combat
   progress: true
 actions:
   #Actions performed for the attacking player at the start of combat
   on-start-damager:
-    - '[MESSAGE] You start combat with &c{0}'
+    - '[MESSAGE] You start combat with &c%player%'
   #Actions performed for the attacked player at the beginning of combat
   on-start-target:
-    - '[MESSAGE] Player &c{0} &fstart combat with you'
+    - '[MESSAGE] Player &c%player% &fstart combat with you'
   #Actions performed at the end of combat
   on-stop:
     - '[MESSAGE] &aCombat ended'
   #Actions performed at the end of combat
   on-item-cooldown:
-    - '[MESSAGE] Wait &6{0} &fbefore use &c{1}'
+    - '[MESSAGE] Wait &6%time% &fbefore use &c%item%'
   #Actions performed when the player quit / kick in combat
   on-pvp-leave:
-    - '[BROADCASTMESSAGE] Player %luckperms_prefix% &f{0} quit in combat'
+    - '[BROADCASTMESSAGE] Player %luckperms_prefix% &f%player% quit in combat'
   #Actions performed when the player perform command in combat
   on-pvp-command:
     - "[MESSAGE] &cYou can't use this command in combat"
   on-interact-prevention:
-    - '[MESSAGE] &cYou cant use {0} in combat'
+    - '[MESSAGE] &cYou cant use %item% in combat'
   on-tick:
-    - '[ACTIONBAR] &cCombat &7| &fWait: &6{0}'
+    - '[ACTIONBAR] &cCombat &7| &fWait: &6%time%'
   on-player-command:
-    - "[MESSAGE] You can't use command for {0} cause player is in combat"
+    - "[MESSAGE] You can't use command for %player% cause player is in combat"
   on-join:
-    - "[MESSAGE] You joined combat with {0}"
+    - "[MESSAGE] You joined combat with %player%"
   on-merge: [ ]
   on-cooldown-expired:
-    - "[TITLE] &r;&fCooldown for {0} was expired"
+    - "[TITLE] &r;&fCooldown for %item% was expired"
   on-held:
-    - "[TITLE] &r;&f{0} cooldown expires in {1}"
+    - "[TITLE] &r;&f%item% cooldown expires in %time%"
 # Don't change it !!!
-config-version: 2
+config-version: 3

@@ -100,7 +100,7 @@ public class CooldownManager implements ICooldownManager {
                             if (player == null || !player.isOnline()) {
                                 return;
                             }
-                            configManager.getMessages().onCooldownExpired().execute(player, translation);
+                            configManager.getMessages().onCooldownExpired().execute(player, "%item%", translation);
                         }
                     }))
                     .build());

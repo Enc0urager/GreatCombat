@@ -64,7 +64,7 @@ public class CombatListener implements Listener {
         long now = System.currentTimeMillis();
         user.refresh(now);
         Messages messages = configManager.getMessages();
-        messages.onJoin().execute(joiner.asPlayer(), userPlayer.getName());
+        messages.onJoin().execute(joiner.asPlayer(), "%player%", userPlayer.getName());
         Powerups powerups = configManager.getPowerups();
         processStart(joiner, powerups, now, e.getDamager().getPlayerUUID().equals(joiner.getPlayerUUID()));
     }
@@ -83,8 +83,8 @@ public class CombatListener implements Listener {
         Messages messages = configManager.getMessages();
         Player damagerPlayer = damager.asPlayer();
         Player targetPlayer = target.asPlayer();
-        messages.onStartDamager().execute(damagerPlayer, targetPlayer.getName());
-        messages.onStartTarget().execute(targetPlayer, damagerPlayer.getName());
+        messages.onStartDamager().execute(damagerPlayer, "%player%", targetPlayer.getName());
+        messages.onStartTarget().execute(targetPlayer, "%player%", damagerPlayer.getName());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -98,8 +98,8 @@ public class CombatListener implements Listener {
         Player damagerPlayer = damager.asPlayer();
         Player targetPlayer = target.asPlayer();
         Messages messages = configManager.getMessages();
-        messages.onMerge().execute(damagerPlayer, targetPlayer.getName());
-        messages.onMerge().execute(targetPlayer, damagerPlayer.getName());
+        messages.onMerge().execute(damagerPlayer, "%player%", targetPlayer.getName());
+        messages.onMerge().execute(targetPlayer, "%player%", damagerPlayer.getName());
     }
 
     private void processStart(IUser user, Powerups powerups, long now, boolean damager) {
@@ -140,7 +140,7 @@ public class CombatListener implements Listener {
         Settings settings = configManager.getSettings();
         if (settings.killOnLeave() && !player.hasPermission("greatcombat.kill.bypass")) {
             player.setHealth(0);
-            messages.onPvpLeave().execute(player, player.getName());
+            messages.onPvpLeave().execute(player, "%player%", player.getName());
         }
     }
 
@@ -155,7 +155,7 @@ public class CombatListener implements Listener {
             Set<String> kickmessages = settings.kickMessages();
             if (kickmessages.isEmpty() || kickmessages.contains(e.getReason())) {
                 player.setHealth(0);
-                messages.onPvpLeave().execute(player, player.getName());
+                messages.onPvpLeave().execute(player, "%player%", player.getName());
             }
         }
     }
@@ -169,7 +169,7 @@ public class CombatListener implements Listener {
         if (remainingTime < settings.minTime()) {
             combatManager.stopCombat(user);
         } else {
-            messages.onTick().execute(user.asPlayer(), Time.format((int) (remainingTime / 1000L)));
+            messages.onTick().execute(user.asPlayer(), "%time%", Time.format((int) (remainingTime / 1000L)));
             user.updateBoardAndBar(remainingTime);
         }
     }

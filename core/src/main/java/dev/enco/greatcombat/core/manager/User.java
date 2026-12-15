@@ -142,7 +142,7 @@ public class User implements IUser {
         scoreboardManager.setScoreboard(this, time);
         if (bossBar == null && barSettings.enable()) {
             bossBar = Bukkit.createBossBar(
-                    barSettings.title().replace("{time}", time),
+                    barSettings.title().replace("%time%", time),
                     barSettings.color(),
                     barSettings.style()
             );
@@ -188,7 +188,7 @@ public class User implements IUser {
         if (this.bossBar != null) {
             Bossbar barSettings = configManager.getBossbar();
             Settings settings = configManager.getSettings();
-            bossBar.setTitle(barSettings.title().replace("{time}", time));
+            bossBar.setTitle(barSettings.title().replace("%time%", time));
             if (barSettings.progress()) {
                 double progress = (double) remainingTime / (settings.combatTime() * 1000);
                 bossBar.setProgress(progress);

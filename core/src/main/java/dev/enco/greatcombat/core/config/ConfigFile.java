@@ -56,7 +56,7 @@ public class ConfigFile {
     private static final Map<String, Integer> versions = Map.of(
             "config", 6,
             "logger", 4,
-            "messages", 2,
+            "messages", 3,
             "scoreboard", 3
     );
     private static final Set<String> IGNORED = Set.of("preventable-items", "items-cooldowns");
@@ -108,11 +108,41 @@ public class ConfigFile {
                 fileConfiguration.set("opponent", migrateText(opponent, "%player%", "%health%", "%ping%"));
             }
 
+            if (name.equals("messages") && ver < 3) {
+                fileConfiguration.set("bossbar.title", fileConfiguration.getString("bossbar.title").replace("{time}", "%time%"));
+                migrate("actions.on-start-damager", "%player%");
+                migrate("actions.on-start-target", "%player%");
+                migrate("actions.on-join", "%player%");
+                migrate("actions.on-merge", "%player%");
+                migrate("actions.on-pvp-leave", "%player%");
+                migrate("actions.on-player-command", "%player%");
+                migrate("actions.on-item-cooldown", "%time%", "%item%");
+                migrate("actions.on-interact-prevention", "%item%");
+                migrate("actions.on-tick", "%time%");
+                migrate("actions.on-cooldown-expired", "%item%");
+                migrate("actions.on-held", "%item%", "%time%");
+            }
+
             fileConfiguration.set("config-version", latest);
             fileConfiguration.save(file);
             reload();
             def.close();
         }
+    }
+
+    private void migrate(String key, String... placeholders) {
+        List<String> actions = fileConfiguration.getStringList(key);
+        actions.replaceAll(action -> {
+            if (action.startsWith("[TITLE]") || action.startsWith("[BROADCASTTITLE]")) {
+                int separator = action.indexOf(';');
+                if (separator != -1) {
+                    return migrateText(action.substring(0, separator), placeholders) + ";"
+                            + migrateText(action.substring(separator + 1), placeholders);
+                }
+            }
+            return migrateText(action, placeholders);
+        });
+        fileConfiguration.set(key, actions);
     }
 
     private String migrateText(String text, String... placeholders) {

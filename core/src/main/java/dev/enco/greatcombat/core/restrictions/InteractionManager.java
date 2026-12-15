@@ -199,7 +199,7 @@ public class InteractionManager implements IInteractionManager {
             }
             if (cooldownManager.hasCooldown(player.getUniqueId(), cooldownItem)) {
                 int time = cooldownManager.getCooldownTime(player.getUniqueId(), cooldownItem);
-                configManager.getMessages().onItemCooldown().execute(player, Time.format(time), cooldownItem.translation());
+                configManager.getMessages().onItemCooldown().execute(player, "%time%", Time.format(time), "%item%", cooldownItem.translation());
                 return true;
             }
             if (event instanceof EntityDamageByEntityEvent damage) {
@@ -218,7 +218,7 @@ public class InteractionManager implements IInteractionManager {
                 || !matchesHandler(item.handlers(), handler) || player.hasPermission("greatcombat.prevention.bypass")) {
             return false;
         }
-        configManager.getMessages().onInteract().execute(player, item.translation());
+        configManager.getMessages().onInteract().execute(player, "%item%", item.translation());
         return true;
     }
 

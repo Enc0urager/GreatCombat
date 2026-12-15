@@ -10,9 +10,9 @@ import org.jetbrains.annotations.NotNull;
 public class BroadcastActionBarAction implements Action<StringContext> {
     @Override
     public void execute(@NotNull Player player, StringContext context, String... replacement) {
-        String message = Placeholders.replaceInMessage(player, context.string(), replacement);
+        String message = Placeholders.parseLocals(context.string(), replacement);
         for (Player p : Bukkit.getOnlinePlayers()) {
-            p.sendActionBar(message);
+            p.sendActionBar(Placeholders.replace(p, message));
         }
     }
 }

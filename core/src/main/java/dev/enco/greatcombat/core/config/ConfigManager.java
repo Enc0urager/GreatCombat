@@ -44,7 +44,7 @@ public class ConfigManager {
     private final IRegionManager regionManager;
     private final ITaskManager taskManager;
     private final JavaPlugin plugin;
-    private boolean checkUpdates, metricsEnable, elytraGlideAllowed, usingPapi;
+    private boolean checkUpdates, metricsEnable, elytraGlideAllowed, usingPapi, english;
     private Commands commands;
     private Scoreboard scoreboard;
     private Powerups powerups;
@@ -119,6 +119,7 @@ public class ConfigManager {
             }
         }
         String lang = langConfig.getString("locale");
+        english = lang.equals("en");
         boolean safe = langConfig.getBoolean("replace");
         final File folder = plugin.getDataFolder();
         FilesHandler.addConfigFile2List(new ConfigFile("messages", folder, lang, safe));

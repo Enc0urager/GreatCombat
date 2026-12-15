@@ -47,6 +47,9 @@ public class Time {
     }
 
     private String getCorrectForm(int value, String form1, String form3, String form5) {
+        if (configManager.isEnglish()) {
+            return value == 1 ? form1 : form5;
+        }
         int abs = Math.abs(value);
         int r10 = abs % 10;
         int r100 = abs % 100;

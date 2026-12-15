@@ -69,7 +69,7 @@ public class Placeholders {
      * @param replacements Alternating placeholders and values, such as {@code "%player%", "Alex"}
      * @return The resulting text, or the original input if either argument is {@code null}
      * @throws ArrayIndexOutOfBoundsException if the last placeholder has no matching value
-     * @throws NullPointerException if a placeholder name is {@code null}
+     * @throws NullPointerException           if a placeholder name is {@code null}
      */
     public String parseLocals(String text, String... replacements) {
         if (text == null || replacements == null) {

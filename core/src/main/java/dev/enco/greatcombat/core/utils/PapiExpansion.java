@@ -78,7 +78,7 @@ public class PapiExpansion extends PlaceholderExpansion {
                         return user.getOpponentsFormatted(expansion.delimiter());
                     }
                     if (args[1].equals("contains")) {
-                        IUser opponent = combatManager.getUser(Bukkit.getPlayer(args[2]).getUniqueId());
+                        IUser opponent = combatManager.getUser(Bukkit.getPlayerExact(args[2]).getUniqueId());
                         boolean bool = user.containsOpponent(opponent);
                         if (args.length == 3) {
                             return String.valueOf(bool);

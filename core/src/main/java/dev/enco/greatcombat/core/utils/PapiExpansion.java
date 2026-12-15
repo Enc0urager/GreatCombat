@@ -48,14 +48,14 @@ public class PapiExpansion extends PlaceholderExpansion {
 
         try {
             if (args[0].equals("player")) {
-                Player p = Bukkit.getPlayer(args[1]);
+                Player p = Bukkit.getPlayerExact(args[1]);
                 uuid = p.getUniqueId();
                 user = combatManager.getUser(p.getUniqueId());
                 args = Arrays.copyOfRange(args, 2, args.length);
             }
 
             switch (args[0]) {
-                case "time": {
+                case "time" -> {
                     int sec = (int) (user.getRemaining() / 1000L);
                     if (args.length == 1) {
                         return String.valueOf(sec);
@@ -64,7 +64,7 @@ public class PapiExpansion extends PlaceholderExpansion {
                         return Time.format(sec);
                     }
                 }
-                case "in": {
+                case "in" -> {
                     boolean bool = combatManager.isInCombat(uuid);
                     if (args.length == 1) {
                         return String.valueOf(bool);
@@ -73,7 +73,7 @@ public class PapiExpansion extends PlaceholderExpansion {
                         return bool ? expansion.boolTrue() : expansion.boolFalse();
                     }
                 }
-                case "opponents": {
+                case "opponents" -> {
                     if (args.length == 1) {
                         return user.getOpponentsFormatted(expansion.delimiter());
                     }

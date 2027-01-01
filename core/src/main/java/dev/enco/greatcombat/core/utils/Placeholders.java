@@ -62,6 +62,13 @@ public class Placeholders {
         return s;
     }
 
+    public String replaceForRecipient(Player recipient, String message) {
+        if (usingPapi && PlaceholderAPI.containsBracketPlaceholders(message)) {
+            return Colorizer.colorize(PlaceholderAPI.setBracketPlaceholders(recipient, message));
+        }
+        return message;
+    }
+
     /**
      * Replaces all occurrences of each local placeholder in the order the pairs are supplied.
      *

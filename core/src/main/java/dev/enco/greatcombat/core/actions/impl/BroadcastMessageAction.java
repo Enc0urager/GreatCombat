@@ -10,9 +10,9 @@ import org.jetbrains.annotations.NotNull;
 public class BroadcastMessageAction implements Action<StringContext> {
     @Override
     public void execute(@NotNull Player player, StringContext context, String... replacement) {
-        String message = Placeholders.parseLocals(context.string(), replacement);
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            p.sendMessage(Placeholders.replace(p, message));
+        String message = Placeholders.replaceInMessage(player, context.string(), replacement);
+        for (Player recipient : Bukkit.getOnlinePlayers()) {
+            recipient.sendMessage(Placeholders.replaceForRecipient(recipient, message));
         }
     }
 }

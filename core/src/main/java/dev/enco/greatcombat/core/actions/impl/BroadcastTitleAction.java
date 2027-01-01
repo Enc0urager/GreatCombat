@@ -10,10 +10,11 @@ import org.jetbrains.annotations.NotNull;
 public class BroadcastTitleAction implements Action<TitleContext> {
     @Override
     public void execute(@NotNull Player player, TitleContext context, String... replacement) {
-        String title = Placeholders.parseLocals(context.title(), replacement);
-        String subtitle = Placeholders.parseLocals(context.subtitle(), replacement);
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            p.sendTitle(Placeholders.replace(p, title), Placeholders.replace(p, subtitle),
+        String title = Placeholders.replaceInMessage(player, context.title(), replacement);
+        String subtitle = Placeholders.replaceInMessage(player, context.subtitle(), replacement);
+        for (Player recipient : Bukkit.getOnlinePlayers()) {
+            recipient.sendTitle(Placeholders.replaceForRecipient(recipient, title),
+                    Placeholders.replaceForRecipient(recipient, subtitle),
                     context.fadeIn(), context.stayIn(), context.fadeOut());
         }
     }

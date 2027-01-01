@@ -13,7 +13,7 @@ metrics: true
 #Notify updates of plugin in console
 update-checker: true
 #Will placeholders be filled in scoreboards and messages
-#In messages, placeholders are filled in for the player who receives them
+# In broadcasts, %player_name% refers to the player who triggered the action and {player_name} to the recipient
 use-papi: false
 api:
   # IF YOU ARE NOT A DEVELOPER - SKIP THIS SETTING

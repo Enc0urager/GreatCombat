@@ -28,10 +28,9 @@ public class SternalBoardProvider implements ScoreboardProvider {
     @Override
     public void resetScoreboard(@NotNull IUser user) {
         UUID uuid = user.getPlayerUUID();
-        SternalBoardHandler handler = handlers.get(uuid);
+        SternalBoardHandler handler = handlers.remove(uuid);
         if (handler != null) {
             handler.delete();
-            handlers.remove(uuid);
         }
     }
 }

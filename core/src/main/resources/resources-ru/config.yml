@@ -41,7 +41,7 @@ allow-elytra-gliding: false
 # Какой плагин управляет усилениями
 # Доступно: Essentials, CMI, Vanilla (по умолчанию)
 server-manager: Vanilla
-# Доступно TAB и FastBoard
+# Доступны TAB, FastBoard и SternalBoard
 # FastBoard не требует других плагинов (по умолчанию)
 scoreboard-manager: FastBoard
 # Длительность боя в секундах

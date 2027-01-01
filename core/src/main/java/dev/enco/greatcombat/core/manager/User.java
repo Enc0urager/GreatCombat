@@ -75,13 +75,13 @@ public class User implements IUser {
      */
     @Override
     public void startTimer() {
-        createBossbar();
         Settings settings = configManager.getSettings();
         this.runnable = scheduler.runRepeating(() ->
                         pm.callEvent(new CombatTickEvent(User.this)),
                 20L,
                 settings.tickInterval()
         );
+        createBossbar();
     }
 
     /**

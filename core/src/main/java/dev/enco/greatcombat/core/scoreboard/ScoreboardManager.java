@@ -8,8 +8,12 @@ import dev.enco.greatcombat.api.models.ScoreboardProvider;
 import dev.enco.greatcombat.core.config.ConfigManager;
 import dev.enco.greatcombat.core.config.settings.Locale;
 import dev.enco.greatcombat.core.config.settings.Scoreboard;
+import dev.enco.greatcombat.core.scoreboard.impl.FastBoardProvider;
 import dev.enco.greatcombat.core.utils.Placeholders;
 import dev.enco.greatcombat.core.utils.logger.Logger;
+import me.neznamy.tab.api.TabAPI;
+import org.bukkit.Bukkit;
+import org.bukkit.scoreboard.DisplaySlot;
 import org.jetbrains.annotations.NotNull;
 
 import java.text.MessageFormat;
@@ -27,6 +31,7 @@ import java.util.Set;
 public class ScoreboardManager implements IScoreboardManager {
     private static final int MAX_LINES = 15;
     private final ConfigManager configManager;
+    private final FastBoardProvider fastBoard = new FastBoardProvider();
     private ScoreboardProvider provider;
 
     @Inject
@@ -43,9 +48,10 @@ public class ScoreboardManager implements IScoreboardManager {
     public void setProvider(String s) {
         Locale locale = configManager.getLocale();
         try {
-            ScoreboardProviderType type = ScoreboardProviderType.valueOf(s.toUpperCase());
+            ScoreboardProviderType type = s.equalsIgnoreCase("SternalBoard")
+                    ? ScoreboardProviderType.STERNAL_BOARD : ScoreboardProviderType.valueOf(s.toUpperCase());
             setProvider(type);
-            Logger.info(locale.sbProvider().replace("{0}", s));
+            Logger.info(locale.sbProvider().replace("{0}", provider == fastBoard ? "FastBoard" : s));
         } catch (IllegalArgumentException e) {
             Logger.warn(MessageFormat.format(locale.sbError(), s));
             setProvider(ScoreboardProviderType.FASTBOARD);
@@ -68,7 +74,12 @@ public class ScoreboardManager implements IScoreboardManager {
      * @param type The type of scoreboard provider to use
      */
     public void setProvider(ScoreboardProviderType type) {
-        setProvider(type.getProvider());
+        if (type == ScoreboardProviderType.TAB && (!Bukkit.getPluginManager().isPluginEnabled("TAB")
+                || TabAPI.getInstance().getScoreboardManager() == null)) {
+            Logger.warn(MessageFormat.format(configManager.getLocale().sbError(), type));
+            type = ScoreboardProviderType.FASTBOARD;
+        }
+        setProvider(type == ScoreboardProviderType.FASTBOARD ? fastBoard : type.getProvider());
     }
 
     /**
@@ -81,22 +92,50 @@ public class ScoreboardManager implements IScoreboardManager {
     @Override
     public void setScoreboard(@NotNull IUser user, @NotNull String time) {
         Scoreboard boardSettings = configManager.getScoreboard();
-        if (boardSettings.enable()) {
-            provider.setScoreboard(user, boardSettings.title(), getLines(user, time));
+        if (!boardSettings.enable()) {
+            resetScoreboard(user);
+            return;
         }
+        try {
+            List<String> lines = getLines(user, time);
+            getProvider(user).setScoreboard(user, boardSettings.title(), lines);
+        } catch (LinkageError e) {
+            Logger.error(e.toString());
+            if (provider != fastBoard) {
+                provider = fastBoard;
+                setScoreboard(user, time);
+            }
+        } catch (RuntimeException e) {
+            Logger.error(e.toString());
+        }
+    }
+
+    private ScoreboardProvider getProvider(IUser user) {
+        if (provider == fastBoard || fastBoard.hasBoard(user)) {
+            return fastBoard;
+        }
+        if (user.asPlayer().getScoreboard().getObjective(DisplaySlot.SIDEBAR) != null) {
+            provider.resetScoreboard(user);
+            return fastBoard;
+        }
+        return provider;
     }
 
     /**
      * Resets the scoreboard for a user when combat ends.
-     * Only resets the scoreboard if scoreboards are enabled in the configuration.
      *
      * @param user User to reset the scoreboard for
      */
     @Override
     public void resetScoreboard(@NotNull IUser user) {
-        Scoreboard boardSettings = configManager.getScoreboard();
-        if (boardSettings.enable()) {
-            provider.resetScoreboard(user);
+        try {
+            if (fastBoard.hasBoard(user)) {
+                fastBoard.resetScoreboard(user);
+            } else {
+                provider.resetScoreboard(user);
+            }
+        } catch (RuntimeException | LinkageError e) {
+            Logger.error(e.toString());
         }
     }
 

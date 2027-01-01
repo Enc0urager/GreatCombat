@@ -41,7 +41,7 @@ allow-elytra-gliding: false
 # Which plugin must manage powerups
 # Available: Essentials, CMI, Vanilla (def)
 server-manager: Vanilla
-# Available TAB и FastBoard
+# Available providers are TAB, FastBoard and SternalBoard
 # FastBoard don't require other plugins
 scoreboard-manager: FastBoard
 # Combat duration in seconds

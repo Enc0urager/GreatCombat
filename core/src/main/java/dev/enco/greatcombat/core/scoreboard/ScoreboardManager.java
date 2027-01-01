@@ -25,8 +25,7 @@ import java.util.Set;
  */
 @Singleton
 public class ScoreboardManager implements IScoreboardManager {
-    private static final int MAX_OPPONENTS = 16;
-    private static final int MAX_LINES = 21;
+    private static final int MAX_LINES = 15;
     private final ConfigManager configManager;
     private ScoreboardProvider provider;
 
@@ -126,8 +125,7 @@ public class ScoreboardManager implements IScoreboardManager {
     }
 
     /**
-     * Appends one formatted line per opponent, up to {@value #MAX_OPPONENTS} opponents
-     * and {@value #MAX_LINES} total scoreboard lines.
+     * Appends one line per opponent until the sidebar reaches {@value #MAX_LINES} lines.
      * If the user has no opponents, appends the configured {@code empty} line instead.
      *
      * @param user  The user whose opponents are displayed
@@ -140,9 +138,8 @@ public class ScoreboardManager implements IScoreboardManager {
             lines.add(Placeholders.replace(user.asPlayer(), boardSettings.empty()));
             return;
         }
-        int limit = Math.min(MAX_LINES, lines.size() + MAX_OPPONENTS);
         for (IUser opponent : opponents) {
-            if (lines.size() == limit) {
+            if (lines.size() == MAX_LINES) {
                 break;
             }
             lines.add(Placeholders.replaceInBoard(opponent.asPlayer(), boardSettings.opponent()));

@@ -128,7 +128,9 @@ public class User implements IUser {
      */
     @Override
     public void removeOpponent(@NotNull IUser opponent) {
-        this.opponents.remove(opponent);
+        if (opponents.remove(opponent)) {
+            scoreboardManager.setScoreboard(this, Time.format((int) (getRemaining() / 1000)));
+        }
     }
 
     /**

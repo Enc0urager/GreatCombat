@@ -225,6 +225,7 @@ public class ConfigManager {
                 EnumUtils.toEnumSet(config.getStringList("disable-for-target"), PowerupType.class, s ->
                         Logger.warn(locale.powerupTypeDoesNotExist()))
         );
+        powerups.preventableDamagerPowerups().removeAll(powerups.disablingDamagerPowerups());
     }
 
     private void setupCommands(FileConfiguration config) {

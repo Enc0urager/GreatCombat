@@ -3,9 +3,11 @@ package dev.enco.greatcombat.core.powerups;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import dev.enco.greatcombat.api.managers.IPowerupsManager;
+import dev.enco.greatcombat.api.models.Powerup;
 import dev.enco.greatcombat.api.models.PowerupProvider;
 import dev.enco.greatcombat.api.models.PowerupType;
 import dev.enco.greatcombat.core.config.ConfigManager;
+import dev.enco.greatcombat.core.config.settings.Powerups;
 import dev.enco.greatcombat.core.powerups.impl.CMI;
 import dev.enco.greatcombat.core.powerups.impl.EssentialsX;
 import dev.enco.greatcombat.core.powerups.impl.Vanilla;
@@ -42,10 +44,16 @@ public class PowerupsManager implements IPowerupsManager {
     public void setServerManager(String manager) {
         PluginManager pm = Bukkit.getPluginManager();
         setPowerupProvider(switch (manager) {
-            case "CMI" -> new CMI(configManager);
-            case "Essentials" -> new EssentialsX(configManager);
+            case "CMI" -> pm.isPluginEnabled("CMI") ? new CMI(configManager) : new Vanilla(configManager);
+            case "Essentials", "EssentialsX" -> pm.isPluginEnabled("Essentials") ? new EssentialsX(configManager) : new Vanilla(configManager);
             default -> new Vanilla(configManager);
         });
+    }
+
+    public boolean preventsCombat(Player damager, Player target) {
+        Powerups powerups = configManager.getPowerups();
+        return hasPowerups(damager, powerups.preventableDamagerPowerups())
+                || hasPowerups(target, powerups.preventableTargetPowerups());
     }
 
     @Override
@@ -69,7 +77,10 @@ public class PowerupsManager implements IPowerupsManager {
             return;
         }
         for (PowerupType check : checks) {
-            check.getPowerup().disablePowerup(player);
+            Powerup powerup = check.getPowerup();
+            if (powerup.hasPowerup(player) || check == PowerupType.FLY && player.getAllowFlight()) {
+                powerup.disablePowerup(player);
+            }
         }
     }
 }

@@ -44,6 +44,7 @@ public final class GreatCombat extends JavaPlugin implements GreatCombatPlugin {
         PlayerListener playerListener = injector.getInstance(PlayerListener.class);
         CombatListener combatListener = injector.getInstance(CombatListener.class);
         PluginManager pm = getServer().getPluginManager();
+        getManager(IInteractionManager.class).registerDefaults();
         pm.registerEvents(playerListener, this);
         pm.registerEvents(combatListener, this);
         PluginCommand command = getCommand("greatcombat");
@@ -63,7 +64,6 @@ public final class GreatCombat extends JavaPlugin implements GreatCombatPlugin {
             regionManager.setListener(injector.getInstance(provider.getClazz()));
         } catch (IllegalArgumentException ignored) {
         }
-        getManager(IInteractionManager.class).registerDefaults();
         Locale locale = configManager.getLocale();
         Logger.info(locale.onEnable());
         Logger.info(locale.authorVersion() + this.getDescription().getVersion());

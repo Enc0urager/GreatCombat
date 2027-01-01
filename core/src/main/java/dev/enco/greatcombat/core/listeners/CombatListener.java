@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import dev.enco.greatcombat.api.events.*;
 import dev.enco.greatcombat.api.managers.ICombatManager;
 import dev.enco.greatcombat.api.managers.ICooldownManager;
-import dev.enco.greatcombat.api.managers.IPowerupsManager;
 import dev.enco.greatcombat.api.managers.IScoreboardManager;
 import dev.enco.greatcombat.api.models.IUser;
 import dev.enco.greatcombat.api.models.WrappedTask;
@@ -12,6 +11,7 @@ import dev.enco.greatcombat.core.config.ConfigManager;
 import dev.enco.greatcombat.core.config.settings.Messages;
 import dev.enco.greatcombat.core.config.settings.Powerups;
 import dev.enco.greatcombat.core.config.settings.Settings;
+import dev.enco.greatcombat.core.powerups.PowerupsManager;
 import dev.enco.greatcombat.core.utils.Time;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
@@ -25,7 +25,7 @@ import java.util.Set;
 public class CombatListener implements Listener {
     private final ICombatManager combatManager;
     private final ConfigManager configManager;
-    private final IPowerupsManager powerupsManager;
+    private final PowerupsManager powerupsManager;
     private final IScoreboardManager scoreboardManager;
     private final ICooldownManager cooldownManager;
 
@@ -36,14 +36,7 @@ public class CombatListener implements Listener {
 
         Settings settings = configManager.getSettings();
 
-        if (settings.ignoredWorlds().contains(damager.getWorld().getName())) {
-            e.setCancelled(true);
-            return;
-        }
-
-        Powerups powerups = configManager.getPowerups();
-        if (powerupsManager.hasPowerups(damager, powerups.preventableDamagerPowerups())
-                || powerupsManager.hasPowerups(target, powerups.preventableTargetPowerups())) {
+        if (settings.ignoredWorlds().contains(damager.getWorld().getName()) || powerupsManager.preventsCombat(damager, target)) {
             e.setCancelled(true);
         }
     }
@@ -51,8 +44,8 @@ public class CombatListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onContinue(CombatContinueEvent e) {
         long now = System.currentTimeMillis();
-        e.getTarget().refresh(now);
-        e.getDamager().refresh(now);
+        refresh(e.getTarget(), now, false);
+        refresh(e.getDamager(), now, true);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -62,11 +55,10 @@ public class CombatListener implements Listener {
         addBoth(joiner, user);
         Player userPlayer = user.asPlayer();
         long now = System.currentTimeMillis();
-        user.refresh(now);
+        refresh(user, now, !e.isDamagerJoiner());
         Messages messages = configManager.getMessages();
         messages.onJoin().execute(joiner.asPlayer(), "%player%", userPlayer.getName());
-        Powerups powerups = configManager.getPowerups();
-        processStart(joiner, powerups, now, e.getDamager().getPlayerUUID().equals(joiner.getPlayerUUID()));
+        refresh(joiner, now, e.isDamagerJoiner());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -76,9 +68,8 @@ public class CombatListener implements Listener {
         addBoth(damager, target);
         long now = System.currentTimeMillis();
 
-        Powerups powerups = configManager.getPowerups();
-        processStart(damager, powerups, now, true);
-        processStart(target, powerups, now, false);
+        refresh(damager, now, true);
+        refresh(target, now, false);
 
         Messages messages = configManager.getMessages();
         Player damagerPlayer = damager.asPlayer();
@@ -93,8 +84,8 @@ public class CombatListener implements Listener {
         IUser target = e.getTarget();
         addBoth(damager, target);
         long now = System.currentTimeMillis();
-        damager.refresh(now);
-        target.refresh(now);
+        refresh(damager, now, true);
+        refresh(target, now, false);
         Player damagerPlayer = damager.asPlayer();
         Player targetPlayer = target.asPlayer();
         Messages messages = configManager.getMessages();
@@ -102,11 +93,10 @@ public class CombatListener implements Listener {
         messages.onMerge().execute(targetPlayer, "%player%", damagerPlayer.getName());
     }
 
-    private void processStart(IUser user, Powerups powerups, long now, boolean damager) {
-        Player player = user.asPlayer();
-        powerupsManager.disablePowerups(player, damager ? powerups.disablingDamagerPowerups() : powerups.disablingTargetPowerups());
-        user.setStartPvpTime(now);
-        user.startTimer();
+    private void refresh(IUser user, long now, boolean damager) {
+        Powerups powerups = configManager.getPowerups();
+        powerupsManager.disablePowerups(user.asPlayer(), damager ? powerups.disablingDamagerPowerups() : powerups.disablingTargetPowerups());
+        user.refresh(now);
     }
 
     private void addBoth(IUser user1, IUser user2) {

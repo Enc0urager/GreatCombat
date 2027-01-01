@@ -140,17 +140,18 @@ allowed-teleportations-cause:
   - UNKNOWN
 # Worlds where combat couldn't start
 ignored-worlds: [ ]
-# Combat couldn't start if player has this powerups
+# Cancel hits from attackers with any of these powerups.
+# If also listed in disable-for-damager, remove the powerup and allow the hit.
 # Available powerups
 # GAMEMODE - any gamemode except survival
 # VANISH - enabled vanish
 # FLY - enabled fly
 # GOD - enabled god
-# WALKSPEED - increased walking speed
+# WALKSPEED - modified walking speed
 prevent-start-if-damager:
   - GAMEMODE
   - VANISH
-# Combat couldn't start if target player has this powerups
+# Cancel hits against targets with any of these powerups.
 prevent-start-if-target:
   - GAMEMODE
   - VANISH

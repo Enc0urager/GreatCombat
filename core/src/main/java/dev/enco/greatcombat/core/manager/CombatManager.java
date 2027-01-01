@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import dev.enco.greatcombat.api.events.*;
 import dev.enco.greatcombat.api.managers.ICombatManager;
+import dev.enco.greatcombat.api.managers.IPowerupsManager;
 import dev.enco.greatcombat.api.managers.IScoreboardManager;
 import dev.enco.greatcombat.api.managers.ITaskManager;
 import dev.enco.greatcombat.api.models.IUser;
@@ -28,6 +29,7 @@ public class CombatManager implements ICombatManager {
     private final Reference2ObjectMap<UUID, IUser> playersInCombat = new Reference2ObjectOpenHashMap<>();
     private final PluginManager pm = Bukkit.getPluginManager();
     private final IScoreboardManager scoreboardManager;
+    private final IPowerupsManager powerupsManager;
     private final ITaskManager taskManager;
     private final ConfigManager configManager;
 
@@ -160,6 +162,7 @@ public class CombatManager implements ICombatManager {
     public void startSingle(@NotNull Player player) {
         UUID playerUUID = player.getUniqueId();
         IUser user = getOrCreateUser(playerUUID);
+        powerupsManager.disablePowerups(player, configManager.getPowerups().disablingDamagerPowerups());
         user.refresh(System.currentTimeMillis());
     }
 

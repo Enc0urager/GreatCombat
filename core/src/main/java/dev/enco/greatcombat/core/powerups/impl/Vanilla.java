@@ -4,7 +4,9 @@ import com.google.inject.Inject;
 import dev.enco.greatcombat.api.models.Powerup;
 import dev.enco.greatcombat.api.models.PowerupProvider;
 import dev.enco.greatcombat.core.config.ConfigManager;
+import dev.enco.greatcombat.core.utils.UpdateUtils;
 import dev.enco.greatcombat.core.utils.logger.Logger;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -61,15 +63,16 @@ public class Vanilla implements PowerupProvider {
     private Powerup vanishPowerup;
 
     private void setupVanishPowerup() {
+        boolean supportsVisibility = !UpdateUtils.isNewerVersion(Bukkit.getBukkitVersion().split("-")[0], "1.19.4");
         this.vanishPowerup = new Powerup() {
             @Override
             public boolean hasPowerup(@NotNull Player player) {
-                return player.isInvisible();
+                return supportsVisibility && !player.isVisibleByDefault();
             }
 
             @Override
             public void disablePowerup(@NotNull Player player) {
-                player.setInvisible(false);
+                player.setVisibleByDefault(true);
             }
         };
     }

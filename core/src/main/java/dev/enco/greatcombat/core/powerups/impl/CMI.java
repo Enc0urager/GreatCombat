@@ -137,17 +137,7 @@ public class CMI implements PowerupProvider {
     private Powerup walkspeedPowerup;
 
     private void setupWalkspeedPowerup() {
-        this.walkspeedPowerup = new Powerup() {
-            @Override
-            public boolean hasPowerup(@NotNull Player player) {
-                return player.getWalkSpeed() != 0.2F;
-            }
-
-            @Override
-            public void disablePowerup(@NotNull Player player) {
-                player.setWalkSpeed(0.2F);
-            }
-        };
+        this.walkspeedPowerup = DefaultPowerups.WALKSPEED_POWERUP;
     }
 
     @Override

@@ -12,6 +12,7 @@ import dev.enco.greatcombat.core.config.ConfigManager;
 import dev.enco.greatcombat.core.config.settings.Commands;
 import dev.enco.greatcombat.core.config.settings.Messages;
 import dev.enco.greatcombat.core.config.settings.Settings;
+import dev.enco.greatcombat.core.powerups.PowerupsManager;
 import dev.enco.greatcombat.core.utils.Time;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.ChatColor;
@@ -41,15 +42,22 @@ public class PlayerListener implements Listener {
     private final ICombatManager combatManager;
     private final ConfigManager configManager;
     private final ICooldownManager cooldownManager;
+    private final PowerupsManager powerupsManager;
     private final PluginManager pm = Bukkit.getPluginManager();
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent e) {
         if (e.getEntity() instanceof Player target) {
             Player damager = getDamager(e.getDamager());
-            if (damager != null) {
-                combatManager.startCombat(damager, target);
+            if (damager == null || damager == target) {
+                return;
             }
+            if (!configManager.getSettings().ignoredWorlds().contains(damager.getWorld().getName())
+                    && powerupsManager.preventsCombat(damager, target)) {
+                e.setCancelled(true);
+                return;
+            }
+            combatManager.startCombat(damager, target);
         } else if (e.getEntity() instanceof EnderCrystal crystal) {
             Player exploder = getDamager(e.getDamager());
             if (exploder != null) {
